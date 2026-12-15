@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borderless Tax channel website</title>
+<meta name="claude:search" content="A one-page website for a YouTube channel about taxes for remote workers living abroad. It has a hero with a subscribe button, an about section, a grid of upcoming videos, and an email newsletter signup. Dark navy and amber design, mobile responsive, like a creator landing page or link-in-bio site.">
+<!-- Original title kept for when this goes live on GitHub Pages:
+     Borderless Tax | Plain-English tax guides for remote workers abroad -->
+
+<meta name="description" content="Clear, current, sourced video guides on taxes for people working remotely from another country.">
+<meta property="og:title" content="Borderless Tax">
+<meta property="og:description" content="Plain-English tax guides for remote workers abroad.">
+<style>
+/* ============ EDIT THESE COLORS IF YOU LIKE ============ */
+:root{
+  --ink:#0f1b2d;        /* dark navy */
+  --ink-2:#1c2c44;
+  --paper:#f7f4ee;      /* warm off-white */
+  --card:#ffffff;
+  --accent:#e8a33d;     /* amber */
+  --accent-ink:#2a1a00;
+  --muted:#5d6b7e;
+  --line:#e3ddd2;
+  --radius:14px;
+  --max:1120px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--paper);line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:ui-serif,Georgia,"Times New Roman",serif;line-height:1.15;letter-spacing:-.01em}
+a{color:inherit}
+img{max-width:100%;display:block}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid transparent;cursor:pointer;font-size:1rem;transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--accent);color:var(--accent-ink)}
+.btn-ghost{border-color:rgba(255,255,255,.35);color:#fff}
+.btn-ghost:hover{background:rgba(255,255,255,.08)}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;font-weight:700;color:var(--accent)}
+section{padding:88px 0}
+.section-head{max-width:640px;margin-bottom:40px}
+.section-head h2{font-size:clamp(1.9rem,4vw,2.6rem);margin:8px 0 12px}
+.section-head p{color:var(--muted);font-size:1.08rem}
+
+/* ---------- Nav ---------- */
+header.nav{position:sticky;top:0;z-index:50;background:rgba(15,27,45,.92);backdrop-filter:blur(8px);color:#fff}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-family:ui-serif,Georgia,serif;font-weight:700;font-size:1.25rem;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo-mark{width:30px;height:30px;border-radius:8px;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);font-size:.95rem}
+.nav ul{display:flex;gap:28px;list-style:none}
+.nav ul a{text-decoration:none;opacity:.85;font-size:.95rem}
+.nav ul a:hover{opacity:1}
+.nav .btn{padding:9px 16px;font-size:.9rem}
+.menu-btn{display:none;background:none;border:0;color:#fff;font-size:1.6rem;cursor:pointer}
+
+/* ---------- Hero ---------- */
+.hero{background:radial-gradient(1200px 500px at 85% -10%,#2b4266 0%,transparent 60%),var(--ink);color:#fff;padding:96px 0 110px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(2.4rem,6vw,4rem);margin:14px 0 20px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p.lead{font-size:1.18rem;color:#c9d3e1;max-width:540px;margin-bottom:32px}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:12px}
+.hero-meta{display:flex;gap:28px;margin-top:40px;color:#9fb0c7;font-size:.92rem;flex-wrap:wrap}
+.hero-meta strong{display:block;color:#fff;font-size:1.3rem;font-family:ui-serif,Georgia,serif}
+.hero-card{background:var(--ink-2);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:26px;box-shadow:0 30px 60px rgba(0,0,0,.35);transform:rotate(1.5deg)}
+.hero-card .q{font-size:.8rem;color:#9fb0c7;text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px}
+.qa{border-top:1px solid rgba(255,255,255,.08);padding:14px 0}
+.qa:first-of-type{border-top:0;padding-top:0}
+.qa b{display:block;font-weight:600;margin-bottom:4px}
+.qa span{color:#9fb0c7;font-size:.92rem}
+.tag{display:inline-block;background:rgba(232,163,61,.15);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:700;margin-top:6px}
+
+/* ---------- About ---------- */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.about-text p{margin-bottom:16px;font-size:1.06rem}
+.pillars{display:grid;gap:14px}
+.pillar{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;display:flex;gap:16px}
+.pillar .ico{flex:none;width:42px;height:42px;border-radius:10px;background:#fdf1dd;display:grid;place-items:center;font-size:1.3rem}
+.pillar h3{font-size:1.15rem;margin-bottom:4px}
+.pillar p{color:var(--muted);font-size:.97rem}
+
+/* ---------- Videos ---------- */
+.videos{background:#efeae0}
+.video-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.video{background:var(--card);border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+.thumb{position:relative;aspect-ratio:16/9;background:var(--ink);cursor:pointer;border:0;padding:0;width:100%}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb iframe{width:100%;height:100%;border:0;display:block}
+.play{position:absolute;inset:0;display:grid;place-items:center}
+.play span{width:64px;height:64px;border-radius:50%;background:rgba(232,163,61,.95);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .15s}
+.thumb:hover .play span{transform:scale(1.08)}
+.play svg{margin-left:4px}
+.placeholder{display:flex;flex-direction:column;justify-content:flex-end;padding:18px;color:#fff;background:linear-gradient(135deg,#1c2c44,#0f1b2d);cursor:default}
+.placeholder .soon{position:absolute;top:14px;left:14px;background:var(--accent);color:var(--accent-ink);font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.06em}
+.placeholder .big{font-family:ui-serif,Georgia,serif;font-size:1.35rem;line-height:1.2}
+.video-body{padding:18px 20px 22px}
+.video-body h3{font-size:1.08rem;font-family:inherit;font-weight:650;line-height:1.35}
+.video-body p{color:var(--muted);font-size:.9rem;margin-top:6px}
+.center{text-align:center;margin-top:40px}
+.btn-dark{background:var(--ink);color:#fff}
+
+/* ---------- Signup ---------- */
+.signup-box{background:var(--ink);color:#fff;border-radius:24px;padding:56px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;position:relative;overflow:hidden}
+.signup-box::after{content:"";position:absolute;width:360px;height:360px;right:-120px;top:-140px;border-radius:50%;background:radial-gradient(circle,rgba(232,163,61,.25),transparent 70%)}
+.signup-box h2{font-size:clamp(1.8rem,4vw,2.4rem);margin:8px 0 12px}
+.signup-box p{color:#c9d3e1}
+.signup-box ul{list-style:none;margin-top:18px;display:grid;gap:8px;color:#c9d3e1}
+.signup-box li::before{content:"✓";color:var(--accent);font-weight:700;margin-right:10px}
+form.signup{position:relative;z-index:1;display:grid;gap:12px}
+form.signup input{width:100%;padding:16px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;font-size:1rem}
+form.signup input::placeholder{color:#8797ad}
+form.signup input:focus{outline:2px solid var(--accent);outline-offset:1px}
+form.signup .btn{justify-content:center;width:100%}
+.fine{font-size:.8rem;color:#8797ad}
+.form-msg{font-size:.95rem;min-height:1.4em}
+.form-msg.ok{color:#8fe3a8}
+.form-msg.err{color:#ffb4a8}
+
+/* ---------- Footer ---------- */
+footer{padding:48px 0 40px;color:var(--muted);font-size:.9rem}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:32px}
+footer .disclaimer{max-width:560px}
+footer nav{display:flex;gap:18px}
+
+/* ---------- Responsive ---------- */
+@media (max-width:900px){
+  .hero .wrap,.about-grid,.signup-box{grid-template-columns:1fr}
+  .hero-card{transform:none}
+  .video-grid{grid-template-columns:1fr 1fr}
+  .signup-box{padding:40px 28px}
+}
+@media (max-width:720px){
+  section{padding:64px 0}
+  .hero{padding:64px 0 76px}
+  .menu-btn{display:block}
+  .nav ul{display:none;position:absolute;top:64px;left:0;right:0;background:var(--ink);flex-direction:column;gap:0;padding:8px 20px 16px}
+  .nav ul.open{display:flex}
+  .nav ul li a{display:block;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+  .nav .wrap > .btn{display:none}
+  .video-grid{grid-template-columns:1fr}
+  .hero-ctas{flex-direction:column}
+  .hero-ctas .btn{justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<header class="nav">
+  <div class="wrap">
+    <a href="#top" class="logo"><span class="logo-mark">B</span>Borderless Tax</a>
+    <ul id="menu">
+      <li><a href="#about">About</a></li>
+      <li><a href="#videos">Videos</a></li>
+      <li><a href="/calculator/">Cost calculator</a></li>
+      <li><a href="#signup">Newsletter</a></li>
+    </ul>
+    <a class="btn btn-primary" href="#signup">Get the guide</a>
+    <button class="menu-btn" aria-label="Open menu" aria-expanded="false" id="menuBtn">☰</button>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Taxes for remote workers abroad</span>
+      <h1>Work from anywhere.<br><em>File without fear.</em></h1>
+      <p class="lead">Plain-English video guides on what you owe, where you owe it, and how to file, updated for the current tax year and backed by the official rules.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" id="subscribeBtn" href="#" target="_blank" rel="noopener">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4L15.8 12l-6.2 3.6z"/></svg>
+          Subscribe on YouTube
+        </a>
+        <a class="btn btn-ghost" href="#signup">Free tax-season checklist</a>
+      </div>
+      <div class="hero-meta">
+        <div><strong>New videos</strong>every week</div>
+        <div><strong>Sourced</strong>official rules on screen</div>
+        <div><strong>Dated</strong>always the current tax year</div>
+      </div>
+    </div>
+    <aside class="hero-card" aria-label="Questions we answer">
+      <div class="q">Questions we answer</div>
+      <div class="qa"><b>Do I still pay tax at home if I work from abroad?</b><span>Residency, ties, and what actually counts.</span><br><span class="tag">Most asked</span></div>
+      <div class="qa"><b>Is the 183-day rule real?</b><span>Why it's mostly a myth, and what to track instead.</span></div>
+      <div class="qa"><b>Does a digital nomad visa change my taxes?</b><span>Country by country, in plain English.</span></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section id="about">
+  <div class="wrap about-grid">
+    <div>
+      <div class="section-head" style="margin-bottom:24px">
+        <span class="eyebrow">About the channel</span>
+        <h2>The tax videos I wish existed when I moved abroad.</h2>
+      </div>
+      <div class="about-text">
+        <!-- EDIT: replace with your own story -->
+        <p>Search "taxes working remotely abroad" and you'll find videos that are years out of date, contradict each other, or never actually answer the question.</p>
+        <p>Borderless Tax fixes that. Every video starts with a straight answer, walks through a real example, and shows you the official source so you can check it yourself.</p>
+        <p class="fine" style="color:var(--muted)">Educational content only, not personal tax advice. For your specific situation, talk to a qualified cross-border tax professional.</p>
+      </div>
+    </div>
+    <div class="pillars">
+      <div class="pillar"><div class="ico">🎯</div><div><h3>Answer first</h3><p>The one-line answer in the first 30 seconds. Details after.</p></div></div>
+      <div class="pillar"><div class="ico">📄</div><div><h3>Sources on screen</h3><p>Every rule linked to the official government page it comes from.</p></div></div>
+      <div class="pillar"><div class="ico">🧳</div><div><h3>Real scenarios</h3><p>Worked examples like "8 months in Portugal, employer back home."</p></div></div>
+      <div class="pillar"><div class="ico">📅</div><div><h3>Always current</h3><p>Tax year in every title. Old videos get updated or flagged.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIDEOS ============ -->
+<section class="videos" id="videos">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Watch</span>
+      <h2>Latest videos</h2>
+      <p>Start here. Each one answers a single question, fully.</p>
+    </div>
+    <div class="video-grid" id="videoGrid"></div>
+    <div class="center"><a class="btn btn-dark" id="channelBtn" href="#" target="_blank" rel="noopener">See all videos on YouTube →</a></div>
+  </div>
+</section>
+
+<!-- ============ CALCULATOR PROMO ============ -->
+<section style="padding:0 0 0;margin-top:-40px">
+  <div class="wrap">
+    <a href="/calculator/" style="display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px 32px;text-decoration:none">
+      <div><span class="eyebrow">Free tool</span><h3 style="font-size:1.6rem;margin:6px 0 6px">What does working from anywhere cost you?</h3><p style="color:var(--muted)">Add your subscriptions, see your yearly total, and find a free alternative for each one.</p></div>
+      <span class="btn btn-dark">Open the calculator →</span>
+    </a>
+  </div>
+</section>
+
+<!-- ============ EMAIL SIGNUP ============ -->
+<section id="signup">
+  <div class="wrap">
+    <div class="signup-box">
+      <div style="position:relative;z-index:1">
+        <span class="eyebrow">Free newsletter</span>
+        <h2>Get the tax-season checklist for remote workers.</h2>
+        <p>Join the list and get the checklist free, plus a short email whenever a rule changes that affects you.</p>
+        <ul>
+          <li>Deadlines and what to gather</li>
+          <li>Rule changes, explained in 2 minutes</li>
+          <li>No spam. Unsubscribe anytime.</li>
+        </ul>
+      </div>
+      <form class="signup" id="signupForm" novalidate>
+        <label class="fine" for="fname">First name</label>
+        <input id="fname" name="first_name" type="text" placeholder="Alex" autocomplete="given-name">
+        <label class="fine" for="email">Email</label>
+        <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+        <button class="btn btn-primary" type="submit">Send me the checklist</button>
+        <div class="form-msg" id="formMsg" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="disclaimer">
+      <strong style="color:var(--ink)">Borderless Tax</strong><br>
+      © <span id="year"></span> Borderless Tax. Educational content only, not tax, legal, or financial advice.
+    </div>
+    <nav>
+      <a href="/calculator/">Calculator</a>
+      <a href="#about">About</a>
+      <a href="#videos">Videos</a>
+      <a href="#signup">Newsletter</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/* =====================================================================
+   SETTINGS: edit these and you're done
+   ===================================================================== */
+const SETTINGS = {
+  // Your channel URL, e.g. "https://www.youtube.com/@yourhandle"
+  channelUrl: "https://www.youtube.com/",
+
+  // Email signup: paste the form endpoint from your email provider.
+  // Works with Formspree ("https://formspree.io/f/xxxx"), Buttondown, Kit, etc.
+  // Leave empty until you have one; the form will show a friendly message.
+  formEndpoint: "",
+
+  // Videos: paste YouTube video IDs (the part after "watch?v=").
+  // e.g. { id: "dQw4w9WgXcQ", title: "Do I pay tax at home?", desc: "..." }
+  // Entries with no id show as "Coming soon" cards.
+  videos: [
+    { id: "", title: "Do I still pay taxes at home if I work remotely abroad?", desc: "Residency explained with 3 real scenarios." },
+    { id: "", title: "The 183-day rule: myth vs. reality", desc: "What actually decides where you owe tax." },
+    { id: "", title: "Digital nomad visas and your taxes", desc: "What each visa does (and doesn't) change." },
+    { id: "", title: "Filing your first return after a year abroad", desc: "Step by step, start to finish." },
+    { id: "", title: "Working for a home employer from overseas", desc: "Payroll, withholding, and the traps." },
+    { id: "", title: "6 tax mistakes digital nomads make", desc: "And how to avoid every one." }
+  ]
+};
+/* ===================================================================== */
+
+document.getElementById("year").textContent = new Date().getFullYear();
+document.getElementById("subscribeBtn").href = SETTINGS.channelUrl + (SETTINGS.channelUrl.includes("@") ? "?sub_confirmation=1" : "");
+document.getElementById("channelBtn").href = SETTINGS.channelUrl;
+
+// Mobile menu
+const menuBtn = document.getElementById("menuBtn"), menu = document.getElementById("menu");
+menuBtn.addEventListener("click", () => {
+  const open = menu.classList.toggle("open");
+  menuBtn.setAttribute("aria-expanded", open);
+  menuBtn.textContent = open ? "✕" : "☰";
+});
+menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {
+  menu.classList.remove("open"); menuBtn.textContent = "☰"; menuBtn.setAttribute("aria-expanded", false);
+}));
+
+// Videos: lightweight embeds (thumbnail first, player loads on click)
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const grid = document.getElementById("videoGrid");
+grid.innerHTML = SETTINGS.videos.map((v, i) => v.id ? `
+  <article class="video">
+    <button class="thumb" data-id="${esc(v.id)}" aria-label="Play: ${esc(v.title)}">
+      <img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" loading="lazy">
+      <div class="play"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="#2a1a00"><path d="M8 5v14l11-7z"/></svg></span></div>
+    </button>
+    <div class="video-body"><h3>${esc(v.title)}</h3><p>${esc(v.desc || "")}</p></div>
+  </article>` : `
+  <article class="video">
+    <div class="thumb placeholder"><span class="soon">Coming soon</span><div class="big">Episode ${String(i + 1).padStart(2, "0")}</div></div>
+    <div class="video-body"><h3>${esc(v.title)}</h3><p>${esc(v.desc || "")}</p></div>
+  </article>`).join("");
+grid.addEventListener("click", e => {
+  const btn = e.target.closest("button.thumb"); if (!btn) return;
+  const id = btn.dataset.id;
+  const frame = document.createElement("iframe");
+  frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
+  frame.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture";
+  frame.allowFullscreen = true; frame.title = "YouTube video";
+  const holder = document.createElement("div");
+  holder.className = "thumb";
+  holder.appendChild(frame);
+  btn.replaceWith(holder);
+});
+
+// Email signup
+const form = document.getElementById("signupForm"), msg = document.getElementById("formMsg");
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = form.email.value.trim();
+  msg.className = "form-msg";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = "Please enter a valid email."; msg.classList.add("err"); return; }
+  if (!SETTINGS.formEndpoint) { msg.textContent = "Signups open soon. Check back shortly!"; msg.classList.add("ok"); return; }
+  const btn = form.querySelector("button"); btn.disabled = true; btn.textContent = "Sending…";
+  try {
+    const res = await fetch(SETTINGS.formEndpoint, { method: "POST", headers: { "Accept": "application/json" }, body: new FormData(form) });
+    if (!res.ok) throw new Error();
+    form.reset(); msg.textContent = "You're in! Check your inbox for the checklist."; msg.classList.add("ok");
+  } catch { msg.textContent = "Something went wrong. Please try again."; msg.classList.add("err"); }
+  btn.disabled = false; btn.textContent = "Send me the checklist";
+});
+</script>
+</body>
+</html>

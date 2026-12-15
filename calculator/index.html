@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nomad stack calculator</title>
+<meta name="claude:search" content="A cost calculator for remote workers and digital nomads. Add the subscriptions you pay for to work from anywhere, like AI tools, VPN, eSIM data, cloud storage and invoicing, then see your monthly total, yearly projection and a free or cheaper alternative for each. Dark navy and amber design, like a subscription tracker or budget app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1626;--panel:#122239;--panel2:#18304f;--line:rgba(143,180,232,.16);--ink:#eef3fa;--mut:#9fb0c7;--amber:#e8a33d;--amber-ink:#1f1400;--green:#5fd39a;--red:#ff8a7a}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+</style>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--line);background:rgba(11,22,38,.9);position:sticky;top:0;z-index:5;backdrop-filter:blur(8px)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:62px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;color:var(--ink)}
+@media(max-width:560px){.brand small,.cur .lbl{display:none}}
+.mark{width:30px;height:30px;border-radius:8px;background:var(--amber);color:var(--amber-ink);display:grid;place-items:center;font-weight:800}
+.brand small{color:var(--mut);font-weight:500;margin-left:4px}
+.cur{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:14px}
+select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px}
+</style>
+<header>
+  <div class="wrap">
+    <a class="brand" href="https://borderlesstax.github.io/"><span class="mark">B</span>Borderless Tax <small>Nomad stack calculator</small></a>
+    <label class="cur"><span class="lbl">Currency</span>
+      <select id="cur"><option>USD</option><option>CAD</option><option>EUR</option><option>GBP</option><option>AUD</option></select>
+    </label>
+  </div>
+</header>
+
+<style>
+.hero{padding-top:44px;padding-bottom:28px}
+.hero h1{font-size:clamp(30px,5vw,50px);line-height:1.05;letter-spacing:-.03em;font-weight:800;max-width:780px}
+.hero p{color:var(--mut);margin-top:12px;max-width:620px;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:30px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.stat span{color:var(--mut);font-size:14px}
+.stat b{display:block;font-size:clamp(26px,3.4vw,38px);letter-spacing:-.02em;margin-top:4px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat.hot{background:var(--amber);color:var(--amber-ink);border-color:transparent}
+.stat.hot span{color:rgba(31,20,0,.7)}
+.stat.save b{color:var(--green)}
+.stat em{font-style:normal;font-size:13px;color:var(--mut)}
+.stat.hot em{color:rgba(31,20,0,.7)}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="hero wrap">
+  <h1>What does working from anywhere actually cost you?</h1>
+  <p>Add the subscriptions you pay for to work remotely. See your monthly total, what that adds up to in a year, and a free or cheaper alternative for each one.</p>
+  <div class="stats">
+    <div class="stat hot"><span>Per month</span><b id="sMonth"></b><em id="sCount"></em></div>
+    <div class="stat"><span>Yearly projection</span><b id="sYear"></b><em>monthly × 12, plus yearly plans</em></div>
+    <div class="stat save"><span>Could save per year</span><b id="sSave"></b><em>switching all; "cheaper" counted at half price</em></div>
+    <div class="stat save"><span>Saving from your picks</span><b id="sPick"></b><em>items marked "I'll switch"</em></div>
+  </div>
+</section>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;padding-bottom:40px;align-items:start}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.card h2{font-size:20px;letter-spacing:-.01em;margin-bottom:4px}
+.card .sub{color:var(--mut);font-size:14px;margin-bottom:16px}
+form.add{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+form.add label{display:grid;gap:5px;font-size:13px;color:var(--mut)}
+input{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px;width:100%}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+.btn{background:var(--amber);color:var(--amber-ink);border:0;border-radius:10px;padding:0 18px;min-height:44px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--mut);border:1px solid var(--line);font-weight:500}
+@media(max-width:640px){form.add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form.add .name{grid-column:1/-1}form.add .btn{grid-column:1/-1}}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.quick button{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;min-height:36px}
+.quick button:hover{border-color:var(--amber)}
+.hint{font-size:13px;color:var(--mut);margin-top:10px}
+</style>
+<div class="wrap main">
+  <div>
+    <div class="card">
+      <h2>Add a subscription</h2>
+      <p class="sub">Start typing a name for a suggested price, or tap a common one below. Edit the price to match what you actually pay.</p>
+      <form class="add" id="addForm" autocomplete="off">
+        <label class="name">Service<input id="fName" list="catalog" placeholder="e.g. ChatGPT Plus" required></label>
+        <label>Price<input id="fPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="20" required></label>
+        <label>Billed<select id="fCycle"><option value="m">Monthly</option><option value="y">Yearly</option></select></label>
+        <button class="btn" type="submit">Add</button>
+      </form>
+      <datalist id="catalog"></datalist>
+      <div class="quick" id="quick"></div>
+      <p class="hint">Suggested prices are typical list prices in USD and change often. Always check your own bill.</p>
+    </div>
+
+<style>
+.list{margin-top:18px;display:grid;gap:12px}
+.list-head{display:flex;justify-content:space-between;align-items:center;margin-top:26px;gap:12px;flex-wrap:wrap}
+.list-head h2{font-size:20px}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px}
+.item.switch{border-color:rgba(95,211,154,.55)}
+.item h3{font-size:17px;font-weight:650}
+.item .cat{display:inline-block;white-space:nowrap;font-size:12px;color:var(--mut);background:var(--panel2);border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:2px}
+.item .cost{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.item .cost small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.alt{grid-column:1/-1;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:rgba(11,22,38,.6);border-radius:12px;padding:10px 12px;margin-top:6px}
+.alt p{font-size:14px;color:var(--mut)}
+.alt p b{color:var(--ink);font-weight:600}
+.tagf{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;margin-right:6px;vertical-align:1px}
+.tagf.free{background:rgba(95,211,154,.15);color:var(--green)}
+.tagf.cheap{background:rgba(232,163,61,.15);color:var(--amber)}
+.tagf.keep{background:rgba(159,176,199,.15);color:var(--mut)}
+.acts{display:flex;gap:8px}
+.acts button{min-height:36px;border-radius:9px;padding:0 12px;font-size:13px;cursor:pointer;background:transparent;border:1px solid var(--line);color:var(--mut)}
+.acts button.on{background:var(--green);border-color:var(--green);color:#062414;font-weight:700}
+.acts button.del:hover{border-color:var(--red);color:var(--red)}
+.empty{border:1.5px dashed var(--line);border-radius:16px;padding:34px;text-align:center;color:var(--mut)}
+.sample{font-size:13px;color:var(--mut)}
+</style>
+    <div class="list-head">
+      <h2>Your stack</h2>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="sample" id="sampleNote">Showing a sample stack.</span>
+        <button class="btn ghost" id="clearBtn" type="button">Clear all</button>
+      </div>
+    </div>
+    <div class="list" id="list"></div>
+  </div>
+
+<style>
+aside{display:grid;gap:22px;position:sticky;top:84px}
+@media(max-width:900px){aside{position:static}}
+.bars{display:grid;gap:12px;margin-top:6px}
+.bar-row{display:grid;gap:5px}
+.bar-top{display:flex;justify-content:space-between;font-size:14px}
+.bar-top span:last-child{color:var(--mut);font-variant-numeric:tabular-nums}
+.track{height:10px;background:var(--bg);border-radius:999px;overflow:hidden}
+.fill{height:100%;background:var(--amber);border-radius:999px;transition:width .3s}
+.cta{background:linear-gradient(160deg,#1d3a63,#122239);border:1px solid var(--line)}
+.cta p{color:var(--mut);font-size:15px;margin:6px 0 16px}
+.cta .btn{display:inline-flex;align-items:center;text-decoration:none}
+.note{font-size:13px;color:var(--mut);line-height:1.5}
+</style>
+  <aside>
+    <div class="card">
+      <h2>Where the money goes</h2>
+      <p class="sub">Monthly cost by category</p>
+      <div class="bars" id="bars"></div>
+    </div>
+    <div class="card cta">
+      <h2>Some of these may count as business expenses</h2>
+      <p>Whether you can claim them depends on your home country and how you work. The Borderless Tax channel explains it in plain English, with the official rules on screen.</p>
+      <a class="btn" id="ctaBtn" href="https://www.youtube.com/" target="_blank" rel="noopener">Watch on YouTube</a>
+    </div>
+    <p class="note">Your list is saved in this browser only, nothing is sent anywhere. Educational tool, not tax or financial advice. Alternative suggestions are free or cheaper options worth comparing, not endorsements; check that each one fits how you work.</p>
+  </aside>
+</div>
+
+<script>
+{
+const CHANNEL_URL = "https://www.youtube.com/"; // EDIT: your channel link
+
+// Catalog: typical USD monthly list price, category, and the alternative to suggest.
+// kind: free = a free option exists, cheap = cheaper paid option, keep = no real free substitute
+const CATALOG = [
+  {n:"ChatGPT Plus",p:20,c:"AI tools",alt:"ChatGPT free tier",why:"Covers most everyday writing and research",k:"free"},
+  {n:"Claude Pro",p:20,c:"AI tools",alt:"Claude free plan",why:"Same assistant with lower usage limits",k:"free"},
+  {n:"Perplexity Pro",p:20,c:"AI tools",alt:"Perplexity free",why:"Unlimited quick searches, fewer Pro searches",k:"free"},
+  {n:"Midjourney",p:10,c:"AI tools",alt:"Microsoft Designer",why:"Free AI image generation with a Microsoft account",k:"free"},
+  {n:"Grammarly Premium",p:12,c:"AI tools",alt:"LanguageTool free",why:"Grammar and style checks in the browser",k:"free"},
+  {n:"NordVPN",p:13,c:"Security",alt:"Proton VPN Free",why:"No data cap, no ads, fewer server locations",k:"free"},
+  {n:"ExpressVPN",p:13,c:"Security",alt:"Proton VPN Free",why:"No data cap, no ads, fewer server locations",k:"free"},
+  {n:"1Password",p:3,c:"Security",alt:"Bitwarden free",why:"Unlimited passwords on unlimited devices",k:"free"},
+  {n:"Airalo eSIM data",p:15,c:"Connectivity",alt:"Local prepaid SIM",why:"Usually cheaper per GB for stays over a few weeks",k:"cheap"},
+  {n:"Dropbox Plus",p:12,c:"Storage & office",alt:"Google Drive",why:"15 GB free, often enough for documents",k:"free"},
+  {n:"Microsoft 365",p:10,c:"Storage & office",alt:"Google Docs or LibreOffice",why:"Free documents, sheets and slides",k:"free"},
+  {n:"Notion Plus",p:12,c:"Storage & office",alt:"Notion Free or Obsidian",why:"Free plan works for solo use",k:"free"},
+  {n:"Zoom Pro",p:15,c:"Calls & scheduling",alt:"Google Meet",why:"Free one-on-one calls; group calls have a time limit",k:"free"},
+  {n:"Calendly Standard",p:12,c:"Calls & scheduling",alt:"Cal.com free",why:"Unlimited booking links for one person",k:"free"},
+  {n:"Canva Pro",p:15,c:"Storage & office",alt:"Canva Free",why:"Most templates and tools without brand kits",k:"free"},
+  {n:"QuickBooks",p:35,c:"Money & admin",alt:"Wave",why:"Free invoicing and bookkeeping",k:"free"},
+  {n:"Virtual mailbox",p:15,c:"Money & admin",alt:"Smaller mail-scanning plan",why:"Many people only need a few scans a month",k:"cheap"},
+  {n:"Squarespace",p:23,c:"Money & admin",alt:"GitHub Pages or Vercel",why:"Free hosting for a simple site",k:"free"},
+  {n:"Coworking membership",p:150,c:"Workspace",alt:"Libraries and day passes",why:"Pay only on the days you need a desk",k:"cheap"},
+  {n:"Travel health insurance",p:60,c:"Insurance",alt:"Keep this one",why:"No real free substitute; compare plans yearly",k:"keep"}
+];
+const GENERIC = {
+  "AI tools":{alt:"The free tier of the same tool",why:"Most AI tools have a free plan with lower limits",k:"free"},
+  "Other":{alt:"Check for a free tier",why:"Many services have a free plan; see if it covers you",k:"cheap"}
+};
+const SAMPLE = ["ChatGPT Plus","NordVPN","Airalo eSIM data","Dropbox Plus","Zoom Pro","QuickBooks","Travel health insurance"];
+const RATES = {USD:1,CAD:1.38,EUR:.92,GBP:.79,AUD:1.53}; // rough, for display only
+const KEY = "bt-nomad-stack-v1";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const find = n => CATALOG.find(x => x.n.toLowerCase() === String(n).trim().toLowerCase());
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+let state = {cur:"USD", items:[], sample:true};
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.items)) state = s; } catch (e) {}
+if (state.sample && !state.items.length) state.items = SAMPLE.map(n => { const c = find(n); return {id:uid(), n:c.n, p:c.p, cy:"m", sw:false}; });
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+const fmt = v => new Intl.NumberFormat(undefined, {style:"currency", currency:state.cur, maximumFractionDigits: v >= 1000 ? 0 : 2}).format(v);
+const monthly = it => it.cy === "y" ? it.p / 12 : it.p;
+const info = it => { const c = find(it.n); if (c) return c; return {c:"Other", ...GENERIC.Other}; };
+const saving = it => { const i = info(it); return i.k === "free" ? monthly(it) : i.k === "cheap" ? monthly(it) * 0.5 : 0; };
+
+// Catalog UI
+$("catalog").innerHTML = CATALOG.map(c => `<option value="${esc(c.n)}">`).join("");
+$("quick").innerHTML = CATALOG.slice(0, 10).map(c => `<button type="button" data-n="${esc(c.n)}">+ ${esc(c.n)}</button>`).join("");
+$("cur").value = state.cur;
+$("ctaBtn").href = CHANNEL_URL;
+
+$("fName").addEventListener("input", e => { const c = find(e.target.value); if (c && !$("fPrice").value) $("fPrice").value = (c.p * RATES[state.cur]).toFixed(2); });
+
+function add(name, price, cy) {
+  if (state.sample) { state.items = []; state.sample = false; }
+  state.items.unshift({id:uid(), n:name.trim(), p:price / RATES[state.cur], cy, sw:false});
+  save(); render();
+}
+$("addForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const n = $("fName").value, p = parseFloat($("fPrice").value);
+  if (!n.trim() || !(p >= 0)) return;
+  add(n, p, $("fCycle").value);
+  e.target.reset(); $("fName").focus();
+});
+$("quick").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const c = find(b.dataset.n); add(c.n, c.p * RATES[state.cur], "m");
+});
+$("list").addEventListener("click", e => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  const id = b.closest(".item").dataset.id;
+  if (b.dataset.a === "del") state.items = state.items.filter(x => x.id !== id);
+  if (b.dataset.a === "sw") { const it = state.items.find(x => x.id === id); it.sw = !it.sw; }
+  state.sample = false; save(); render();
+});
+$("clearBtn").addEventListener("click", () => { state.items = []; state.sample = false; save(); render(); });
+$("cur").addEventListener("change", e => { state.cur = e.target.value; save(); render(); });
+
+function render() {
+  const r = RATES[state.cur], items = state.items;
+  const m = items.reduce((a, it) => a + monthly(it), 0) * r;
+  $("sMonth").textContent = fmt(m);
+  $("sCount").textContent = `${items.length} subscription${items.length === 1 ? "" : "s"}`;
+  $("sYear").textContent = fmt(m * 12);
+  $("sSave").textContent = fmt(items.reduce((a, it) => a + saving(it), 0) * 12 * r);
+  $("sPick").textContent = fmt(items.filter(x => x.sw).reduce((a, it) => a + saving(it), 0) * 12 * r);
+  $("sampleNote").style.display = state.sample ? "" : "none";
+
+  $("list").innerHTML = items.length ? items.map(it => {
+    const i = info(it), label = i.k === "free" ? "Free" : i.k === "cheap" ? "Cheaper" : "Keep";
+    return `<article class="item${it.sw ? " switch" : ""}" data-id="${esc(it.id)}">
+      <div><h3>${esc(it.n)}<span class="cat">${esc(i.c)}</span></h3></div>
+      <div class="cost">${fmt(monthly(it) * r)}<small>${it.cy === "y" ? "billed yearly" : "per month"} · ${fmt(monthly(it) * 12 * r)}/yr</small></div>
+      <div class="alt">
+        <p><span class="tagf ${i.k}">${label}</span><b>${esc(i.alt)}</b> · ${esc(i.why)}</p>
+        <div class="acts">
+          ${i.k !== "keep" ? `<button data-a="sw" class="${it.sw ? "on" : ""}" aria-pressed="${it.sw}">${it.sw ? "✓ I'll switch" : "I'll switch"}</button>` : ""}
+          <button data-a="del" class="del" aria-label="Remove ${esc(it.n)}">Remove</button>
+        </div>
+      </div>
+    </article>`;
+  }).join("") : `<div class="empty">No subscriptions yet. Add your first one above.</div>`;
+
+  const cats = {};
+  items.forEach(it => { const c = info(it).c; cats[c] = (cats[c] || 0) + monthly(it) * r; });
+  const rows = Object.entries(cats).sort((a, b) => b[1] - a[1]), max = rows[0] ? rows[0][1] : 1;
+  $("bars").innerHTML = rows.length ? rows.map(([c, v]) => `<div class="bar-row"><div class="bar-top"><span>${esc(c)}</span><span>${fmt(v)}</span></div><div class="track"><div class="fill" style="width:${(v / max * 100).toFixed(1)}%"></div></div></div>`).join("") : `<p class="note">Add subscriptions to see the breakdown.</p>`;
+}
+render();
+}
+</script>
+</body>
+</html>
